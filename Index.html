@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SkillMatch Misiones | Sistema de Empleabilidad Inteligente con IA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/index.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'sans-serif'] },
+        colors: {
+          brand: {
+            dark: '#0B1F3A',
+            primary: '#1E3A8A',
+            accent: '#10B981',
+            light: '#F0FDF4'
+          }
+        },
+        animation: {
+          'fade-in': 'fadeIn 0.8s ease-out forwards',
+          'slide-up': 'slideUp 0.8s ease-out forwards',
+          'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+        },
+        keyframes: {
+          fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+          slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; }
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .gradient-text {
+    background: linear-gradient(135deg, #1E3A8A 0%, #10B981 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-bg {
+    background: linear-gradient(135deg, rgba(11,31,58,0.92) 0%, rgba(30,58,138,0.85) 100%);
+  }
+  .tech-bg {
+    background: linear-gradient(135deg, #0B1F3A 0%, #1E3A8A 100%);
+  }
+  .card-hover { transition: all 0.3s ease; }
+  .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+  .nav-link { position: relative; }
+  .nav-link::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+    background: #10B981; transition: width 0.3s ease;
+  }
+  .nav-link:hover::after { width: 100%; }
+  .stat-number { font-variant-numeric: tabular-nums; }
+  .grid-pattern {
+    background-image: radial-gradient(circle at 1px 1px, rgba(16,185,129,0.15) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- NAVBAR -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-primary to-brand-accent flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <span class="font-bold text-lg text-brand-dark">SkillMatch<span class="text-brand-accent">Misiones</span></span>
+      </div>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#inicio" class="nav-link text-sm font-medium text-slate-700 hover:text-brand-primary">Inicio</a>
+        <a href="#problema" class="nav-link text-sm font-medium text-slate-700 hover:text-brand-primary">Problema</a>
+        <a href="#solucion" class="nav-link text-sm font-medium text-slate-700 hover:text-brand-primary">Solución</a>
+        <a href="#mercado" class="nav-link text-sm font-medium text-slate-700 hover:text-brand-primary">Mercado</a>
+        <a href="#tecnologia" class="nav-link text-sm font-medium text-slate-700 hover:text-brand-primary">Tecnología</a>
+        <a href="#ecosistema" class="nav-link text-sm font-medium text-slate-700 hover:text-brand-primary">Ecosistema</a>
+        <a href="#contacto" class="px-4 py-2 rounded-lg bg-brand-primary text-white text-sm font-semibold hover:bg-brand-dark transition">Contacto</a>
+      </div>
+      <button id="navToggle" class="md:hidden p-2 rounded-lg hover:bg-slate-100">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+    <div id="mobileMenu" class="hidden md:hidden pb-4">
+      <div class="flex flex-col gap-3">
+        <a href="#inicio" class="text-sm font-medium text-slate-700">Inicio</a>
+        <a href="#problema" class="text-sm font-medium text-slate-700">Problema</a>
+        <a href="#solucion" class="text-sm font-medium text-slate-700">Solución</a>
+        <a href="#mercado" class="text-sm font-medium text-slate-700">Mercado</a>
+        <a href="#tecnologia" class="text-sm font-medium text-slate-700">Tecnología</a>
+        <a href="#ecosistema" class="text-sm font-medium text-slate-700">Ecosistema</a>
+        <a href="#contacto" class="px-4 py-2 rounded-lg bg-brand-primary text-white text-sm font-semibold text-center">Contacto</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section id="inicio" class="relative pt-24 pb-20 lg:pt-32 lg:pb-28 overflow-hidden">
+  <div class="absolute inset-0 z-0">
+    <img src="https://image.qwenlm.ai/public_source/ae002710-22c4-4fcd-8792-5a480d647b6b/1717c08a3-b5dd-4fb0-89df-022523322e3f.png" alt="AI Network" class="w-full h-full object-cover" />
+    <div class="hero-bg absolute inset-0"></div>
+  </div>
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="text-white animate-slide-up">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur border border-white/20 mb-6">
+          <span class="w-2 h-2 rounded-full bg-brand-accent animate-pulse"></span>
+          <span class="text-xs font-medium">Hackathon IA Silicon Misiones 2026</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+          Empleabilidad <span class="text-brand-accent">Inteligente</span> con IA
+        </h1>
+        <p class="text-lg sm:text-xl text-slate-200 mb-8 leading-relaxed">
+          SkillMatch Misiones conecta profesionales de todos los rubros con necesidades reales del tejido productivo mediante <strong>matching semántico</strong> con NLP y Machine Learning.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a href="#solucion" class="px-6 py-3 rounded-lg bg-brand-accent text-white font-semibold hover:bg-emerald-600 transition shadow-lg shadow-emerald-500/30 text-center">
+            Conocer la solución
+          </a>
+          <a href="#mercado" class="px-6 py-3 rounded-lg bg-white/10 backdrop-blur border border-white/30 text-white font-semibold hover:bg-white/20 transition text-center">
+            Ver proyecciones
+          </a>
+        </div>
+        <div class="mt-10 grid grid-cols-3 gap-6 pt-8 border-t border-white/20">
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold text-brand-accent stat-number">30.000+</div>
+            <div class="text-xs sm:text-sm text-slate-300 mt-1">Profesionales subutilizados</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold text-brand-accent stat-number">+188%</div>
+            <div class="text-xs sm:text-sm text-slate-300 mt-1">Salarios EdC vs promedio</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold text-brand-accent stat-number">19,8%</div>
+            <div class="text-xs sm:text-sm text-slate-300 mt-1">CAGR mercado LatAm</div>
+          </div>
+        </div>
+      </div>
+      <div class="hidden lg:block animate-fade-in">
+        <div class="relative">
+          <div class="absolute -inset-4 bg-brand-accent/20 rounded-3xl blur-2xl"></div>
+          <div class="relative bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
+            <div class="flex items-center gap-2 mb-4">
+              <div class="w-3 h-3 rounded-full bg-red-400"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+              <div class="w-3 h-3 rounded-full bg-green-400"></div>
+              <span class="text-xs text-white/70 ml-2">SkillMatch AI Engine</span>
+            </div>
+            <div class="space-y-3">
+              <div class="bg-white/5 rounded-lg p-3 border border-white/10">
+                <div class="text-xs text-brand-accent mb-1">🔍 Entrada NLP</div>
+                <div class="text-sm text-white">"Necesito automatizar el riego de mi invernáculo"</div>
+              </div>
+              <div class="bg-white/5 rounded-lg p-3 border border-white/10">
+                <div class="text-xs text-brand-accent mb-1">⚙️ Skills extraídos</div>
+                <div class="flex flex-wrap gap-1">
+                  <span class="px-2 py-0.5 rounded bg-brand-accent/20 text-xs text-white">IoT</span>
+                  <span class="px-2 py-0.5 rounded bg-brand-accent/20 text-xs text-white">Python</span>
+                  <span class="px-2 py-0.5 rounded bg-brand-accent/20 text-xs text-white">Sensores</span>
+                  <span class="px-2 py-0.5 rounded bg-brand-accent/20 text-xs text-white">Automatización</span>
+                </div>
+              </div>
+              <div class="bg-white/5 rounded-lg p-3 border border-white/10">
+                <div class="text-xs text-brand-accent mb-1">🎯 Top Match</div>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-sm text-white font-semibold">Ing. Agr. Juan Pérez</div>
+                    <div class="text-xs text-slate-300">Posadas · Score: 94/100</div>
+                  </div>
+                  <div class="px-3 py-1 rounded-full bg-brand-accent/30 text-xs text-white font-semibold">94%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM SECTION -->
+<section id="problema" class="py-20 lg:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+      <div class="inline-block px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-semibold mb-4">EL PROBLEMA</div>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-dark mb-4">La Paradoja Laboral de Misiones</h2>
+      <p class="text-lg text-slate-600">Baja tasa de desempleo abierto, pero alta subutilización del talento calificado. El problema no es la falta de trabajo, sino la falta de conexión inteligente.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+      <div class="reveal card-hover bg-gradient-to-br from-red-50 to-white p-6 rounded-2xl border border-red-100">
+        <div class="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-red-600 stat-number mb-1">16.000</div>
+        <div class="text-sm text-slate-700 font-medium">Ocupados demandantes</div>
+        <div class="text-xs text-slate-500 mt-2">IPEC Misiones 2025</div>
+      </div>
+      <div class="reveal card-hover bg-gradient-to-br from-orange-50 to-white p-6 rounded-2xl border border-orange-100">
+        <div class="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-orange-600 stat-number mb-1">14.000</div>
+        <div class="text-sm text-slate-700 font-medium">Subocupados horarios</div>
+        <div class="text-xs text-slate-500 mt-2">IPEC Misiones 2025</div>
+      </div>
+      <div class="reveal card-hover bg-gradient-to-br from-blue-50 to-white p-6 rounded-2xl border border-blue-100">
+        <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-blue-600 stat-number mb-1">14.923</div>
+        <div class="text-sm text-slate-700 font-medium">Empleos EdC activos</div>
+        <div class="text-xs text-slate-500 mt-2">Q3 2024 · IPEC</div>
+      </div>
+      <div class="reveal card-hover bg-gradient-to-br from-emerald-50 to-white p-6 rounded-2xl border border-emerald-100">
+        <div class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        </div>
+        <div class="text-3xl font-bold text-emerald-600 stat-number mb-1">+57,9%</div>
+        <div class="text-sm text-slate-700 font-medium">Crecimiento EdC</div>
+        <div class="text-xs text-slate-500 mt-2">2014-2024 · IPEC</div>
+      </div>
+    </div>
+
+    <div class="reveal bg-gradient-to-br from-brand-dark to-brand-primary rounded-3xl p-8 lg:p-12 text-white relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-64 h-64 bg-brand-accent/10 rounded-full blur-3xl"></div>
+      <div class="relative grid lg:grid-cols-2 gap-8 items-center">
+        <div>
+          <h3 class="text-2xl lg:text-3xl font-bold mb-4">Una brecha que podemos cerrar</h3>
+          <p class="text-slate-200 leading-relaxed mb-6">
+            Misiones carece de una plataforma territorial que retenga y potencie el talento frente a la competencia de plataformas globales como Upwork o Workana. SkillMatch resuelve esta desconexión con IA estructural.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <span class="px-3 py-1 rounded-full bg-white/10 text-sm">Soberanía de datos</span>
+            <span class="px-3 py-1 rounded-full bg-white/10 text-sm">Matching territorial</span>
+            <span class="px-3 py-1 rounded-full bg-white/10 text-sm">Formalización ARCA</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white/10 backdrop-blur rounded-xl p-5 border border-white/10">
+            <div class="text-3xl font-bold text-brand-accent stat-number">5.000+</div>
+            <div class="text-sm text-slate-200 mt-1">Capacitados por Silicon Misiones</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-xl p-5 border border-white/10">
+            <div class="text-3xl font-bold text-brand-accent stat-number">91,1%</div>
+            <div class="text-sm text-slate-200 mt-1">Hogares EdC en buenas condiciones</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-xl p-5 border border-white/10">
+            <div class="text-3xl font-bold text-brand-accent stat-number">+64,8%</div>
+            <div class="text-sm text-slate-200 mt-1">Crecimiento TICs en Misiones</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-xl p-5 border border-white/10">
+            <div class="text-3xl font-bold text-brand-accent stat-number">+94,2%</div>
+            <div class="text-sm text-slate-200 mt-1">Servicios profesionales</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION SECTION -->
+<section id="solucion" class="py-20 lg:py-28 bg-slate-50 grid-pattern">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+      <div class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-4">LA SOLUCIÓN</div>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-dark mb-4">SkillMatch Misiones</h2>
+      <p class="text-lg text-slate-600">Una plataforma SaaS de empleabilidad inteligente que utiliza NLP + Machine Learning para conectar profesionales con oportunidades laborales del tejido productivo misionero y nacional.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-12 items-center mb-20">
+      <div class="reveal">
+        <img src="https://image.qwenlm.ai/public_source/ae002710-22c4-4fcd-8792-5a480d647b6b/163f08ae5-6382-495d-9ddd-f47755d8cc6b.png" alt="Dashboard" class="rounded-2xl shadow-2xl w-full" />
+      </div>
+      <div class="reveal">
+        <h3 class="text-2xl lg:text-3xl font-bold text-brand-dark mb-6">¿Por qué es IA estructural y no decorativa?</h3>
+        <p class="text-slate-600 mb-6 leading-relaxed">
+          Sin IA, SkillMatch sería un formulario web con búsqueda por palabras clave. Con IA, el sistema entiende la intención detrás del texto, aprende de cada match, predice qué perfiles funcionarán mejor y se adapta dinámicamente a la matriz productiva de cada municipio.
+        </p>
+        <div class="space-y-4">
+          <div class="flex gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-brand-primary/10 flex items-center justify-center">
+              <span class="text-brand-primary font-bold">1</span>
+            </div>
+            <div>
+              <div class="font-semibold text-brand-dark">Entrada semántica (NLP)</div>
+              <div class="text-sm text-slate-600">El usuario describe su necesidad en lenguaje natural</div>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-brand-primary/10 flex items-center justify-center">
+              <span class="text-brand-primary font-bold">2</span>
+            </div>
+            <div>
+              <div class="font-semibold text-brand-dark">Extracción de skills (LLM)</div>
+              <div class="text-sm text-slate-600">La IA traduce la necesidad a skills específicos</div>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-brand-primary/10 flex items-center justify-center">
+              <span class="text-brand-primary font-bold">3</span>
+            </div>
+            <div>
+              <div class="font-semibold text-brand-dark">Vectorización y clustering</div>
+              <div class="text-sm text-slate-600">Comparación semántica con perfiles registrados</div>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-brand-primary/10 flex items-center justify-center">
+              <span class="text-brand-primary font-bold">4</span>
+            </div>
+            <div>
+              <div class="font-semibold text-brand-dark">Ranking predictivo (XGBoost)</div>
+              <div class="text-sm text-slate-600">Ponderación por cercanía, rating, historial y disponibilidad</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 Categories -->
+    <div class="reveal">
+      <h3 class="text-2xl lg:text-3xl font-bold text-brand-dark text-center mb-10">9 Categorías Profesionales</h3>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="card-hover bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center mb-4 text-2xl"></div>
+          <h4 class="font-bold text-brand-dark mb-2">Tecnología e Informática</h4>
+          <p class="text-sm text-slate-600">Frontend, Backend, DevOps, Data Science, Ciberseguridad, QA</p>
+          <div class="mt-3 text-xs text-brand-accent font-semibold">+64,8% crecimiento</div>
+        </div>
+        <div class="card-hover bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-xl bg-pink-100 flex items-center justify-center mb-4 text-2xl">🧠</div>
+          <h4 class="font-bold text-brand-dark mb-2">Salud y Bienestar</h4>
+          <p class="text-sm text-slate-600">Psicología online, Nutrición, Coaching, Telemedicina</p>
+          <div class="mt-3 text-xs text-brand-accent font-semibold">63.804 psicólogos matriculados</div>
+        </div>
+        <div class="card-hover bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center mb-4 text-2xl">📣</div>
+          <h4 class="font-bold text-brand-dark mb-2">Marketing y Ventas</h4>
+          <p class="text-sm text-slate-600">SEO/SEM, Content, Growth, Ventas B2B, E-commerce</p>
+          <div class="mt-3 text-xs text-brand-accent font-semibold">+780% en Misiones</div>
+        </div>
+        <div class="card-hover bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center mb-4 text-2xl">🎨</div>
+          <h4 class="font-bold text-brand-dark mb-2">Diseño y Creatividad</h4>
+          <p class="text-sm text-slate-600">UX/UI, Gráfico, Motion, Fotografía, Arquitectura 3D</p>
+          <div class="mt-3 text-xs text-brand-accent font-semibold">+60,4% en programación</div>
+        </div>
+        <div class="card-hover bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center mb-4 text-2xl">⚖️</div>
+          <h4 class="font-bold text-brand-dark mb-2">Admin, Finanzas y Legal</h4>
+          <p class="text-sm text-slate-600">Contabilidad, Auditoría, Legal corporativo, RRHH</p>
+          <div class="mt-3 text-xs text-brand-accent font-semibold">148.306 abogados</div>
+        </div>
+        <div class="card-hover bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-xl bg-cyan-100 flex items-center justify-center mb-4 text-2xl"></div>
+          <h4 class="font-bold text-brand-dark mb-2">Educación y Formación</h4>
+          <p class="text-sm text-slate-600">Docencia online, Capacitación corporativa, Idiomas, Mentoría</p>
+          <div class="mt-3 text-xs text-brand-accent font-semibold">~150.000 profesionales</div>
+        </div>
+        <div class="card-hover bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-xl bg-lime-100 flex items-center justify-center mb-4 text-2xl"></div>
+          <h4 class="font-bold text-brand-dark mb-2">Industria y Producción</h4>
+          <p class="text-sm text-slate-600">Ingeniería forestal, AgTech, Automatización, Biotecnología</p>
+          <div class="mt-3 text-xs text-brand-accent font-semibold">Ejes productivos clave</div>
+        </div>
+        <div class="card-hover bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-xl bg-indigo-100 flex items-center justify-center mb-4 text-2xl">🌐</div>
+          <h4 class="font-bold text-brand-dark mb-2">Idiomas y Traducción</h4>
+          <p class="text-sm text-slate-600">Traducción técnica, Interpretación, Comercio exterior</p>
+          <div class="mt-3 text-xs text-brand-accent font-semibold">Frontera bilingüe estratégica</div>
+        </div>
+        <div class="card-hover bg-white p-6 rounded-2xl border border-slate-200">
+          <div class="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center mb-4 text-2xl">🛠️</div>
+          <h4 class="font-bold text-brand-dark mb-2">Servicios Técnicos</h4>
+          <p class="text-sm text-slate-600">Asistencia virtual, Customer Success, Soporte técnico</p>
+          <div class="mt-3 text-xs text-brand-accent font-semibold">Alta demanda internacional</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET & PROJECTIONS -->
+<section id="mercado" class="py-20 lg:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+      <div class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-4">MERCADO Y PROYECCIONES</div>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-dark mb-4">Oportunidad de Mercado</h2>
+      <p class="text-lg text-slate-600">El mercado global de plataformas freelance se proyecta a USD 25.880M para 2033 con un CAGR del 17,41%.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-8 mb-16">
+      <div class="reveal bg-slate-50 rounded-2xl p-6 lg:p-8 border border-slate-200">
+        <h3 class="text-xl font-bold text-brand-dark mb-2">Mercado Global Freelance</h3>
+        <p class="text-sm text-slate-600 mb-6">Proyección 2025 - 2033 (USD Millones)</p>
+        <canvas id="chartGlobal" height="260"></canvas>
+      </div>
+      <div class="reveal bg-slate-50 rounded-2xl p-6 lg:p-8 border border-slate-200">
+        <h3 class="text-xl font-bold text-brand-dark mb-2">Proyección GMV SkillMatch</h3>
+        <p class="text-sm text-slate-600 mb-6">Valor transaccionado 2026 - 2033 (USD)</p>
+        <canvas id="chartGMV" height="260"></canvas>
+      </div>
+    </div>
+
+    <div class="reveal grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="bg-gradient-to-br from-brand-primary to-brand-dark text-white p-6 rounded-2xl">
+        <div class="text-xs text-brand-accent font-semibold mb-2">MERCADO GLOBAL 2033</div>
+        <div class="text-3xl font-bold stat-number">USD 25.880M</div>
+        <div class="text-sm text-slate-200 mt-2">CAGR 17,41%</div>
+      </div>
+      <div class="bg-gradient-to-br from-brand-accent to-emerald-700 text-white p-6 rounded-2xl">
+        <div class="text-xs text-white/80 font-semibold mb-2">LATINOAMÉRICA 2033</div>
+        <div class="text-3xl font-bold stat-number">USD 2.856M</div>
+        <div class="text-sm text-white/90 mt-2">CAGR 19,8%</div>
+      </div>
+      <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6 rounded-2xl">
+        <div class="text-xs text-brand-accent font-semibold mb-2">EXPORTACIONES EdC AR 2025</div>
+        <div class="text-3xl font-bold stat-number">USD 9.600M</div>
+        <div class="text-sm text-slate-300 mt-2">Récord histórico</div>
+      </div>
+      <div class="bg-gradient-to-br from-blue-600 to-brand-primary text-white p-6 rounded-2xl">
+        <div class="text-xs text-white/80 font-semibold mb-2">FREELANCERS SUDAMÉRICA</div>
+        <div class="text-3xl font-bold stat-number">38,15M</div>
+        <div class="text-sm text-white/90 mt-2">Bonafide Research</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGY SECTION -->
+<section id="tecnologia" class="py-20 lg:py-28 tech-bg text-white relative overflow-hidden">
+  <div class="absolute inset-0 opacity-30">
+    <img src="https://image.qwenlm.ai/public_source/ae002710-22c4-4fcd-8792-5a480d647b6b/17fa46c53-d42c-4b14-bbe9-4d5adce15c5b.png" alt="Tech background" class="w-full h-full object-cover" />
+  </div>
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+      <div class="inline-block px-3 py-1 rounded-full bg-brand-accent/20 text-brand-accent text-xs font-semibold mb-4">STACK TECNOLÓGICO</div>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">Arquitectura de 5 Capas</h2>
+      <p class="text-lg text-slate-200">Tecnologías robustas y escalables alineadas con las bases del hackathon.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-5 mb-16">
+      <div class="reveal bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/20">
+        <div class="text-3xl mb-3">🖥️</div>
+        <div class="text-xs text-brand-accent font-semibold mb-2">CAPA 1</div>
+        <h4 class="font-bold mb-2">Experiencia de Usuario</h4>
+        <p class="text-sm text-slate-300">Web app responsive + mobile. Dashboard en tiempo real con mapa de acopio.</p>
+        <div class="mt-4 flex flex-wrap gap-1">
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">React</span>
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">Next.js</span>
+        </div>
+      </div>
+      <div class="reveal bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/20">
+        <div class="text-3xl mb-3">🤖</div>
+        <div class="text-xs text-brand-accent font-semibold mb-2">CAPA 2</div>
+        <h4 class="font-bold mb-2">Motor de IA</h4>
+        <p class="text-sm text-slate-300">NLP + LLM para comprensión semántica. Scikit-Learn para clustering.</p>
+        <div class="mt-4 flex flex-wrap gap-1">
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">LangChain</span>
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">Scikit</span>
+        </div>
+      </div>
+      <div class="reveal bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/20">
+        <div class="text-3xl mb-3"></div>
+        <div class="text-xs text-brand-accent font-semibold mb-2">CAPA 3</div>
+        <h4 class="font-bold mb-2">Matching y Recomendación</h4>
+        <p class="text-sm text-slate-300">Vectorización con Sentence Transformers. Ranking predictivo XGBoost.</p>
+        <div class="mt-4 flex flex-wrap gap-1">
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">pgvector</span>
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">XGBoost</span>
+        </div>
+      </div>
+      <div class="reveal bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/20">
+        <div class="text-3xl mb-3">️</div>
+        <div class="text-xs text-brand-accent font-semibold mb-2">CAPA 4</div>
+        <h4 class="font-bold mb-2">Transaccional</h4>
+        <p class="text-sm text-slate-300">FastAPI + PostgreSQL. Facturación ARCA integrada. Contratos digitales.</p>
+        <div class="mt-4 flex flex-wrap gap-1">
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">FastAPI</span>
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">Python</span>
+        </div>
+      </div>
+      <div class="reveal bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/20">
+        <div class="text-3xl mb-3">🔒</div>
+        <div class="text-xs text-brand-accent font-semibold mb-2">CAPA 5</div>
+        <h4 class="font-bold mb-2">Datos y Cumplimiento</h4>
+        <p class="text-sm text-slate-300">Multi-inquilino. Aislamiento por jurisdicción. Ley 25.326.</p>
+        <div class="mt-4 flex flex-wrap gap-1">
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">TLS 1.3</span>
+          <span class="px-2 py-0.5 rounded bg-white/10 text-xs">AES-256</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Business Model -->
+    <div class="reveal bg-white/5 backdrop-blur rounded-3xl p-8 lg:p-12 border border-white/10">
+      <h3 class="text-2xl lg:text-3xl font-bold mb-8 text-center">Modelo de Negocio SaaS Federado</h3>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white/10 rounded-xl p-5 border border-white/10">
+          <div class="text-brand-accent font-bold text-lg mb-1">B2G</div>
+          <div class="text-sm text-slate-200 mb-2">Licencia SaaS municipal</div>
+          <div class="text-2xl font-bold">USD 2.500<span class="text-sm font-normal text-slate-400">/mes</span></div>
+          <div class="text-xs text-slate-400 mt-2">Margen 70-80%</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-5 border border-white/10">
+          <div class="text-brand-accent font-bold text-lg mb-1">B2B</div>
+          <div class="text-sm text-slate-200 mb-2">Take rate transaccional</div>
+          <div class="text-2xl font-bold">3-5%<span class="text-sm font-normal text-slate-400">/proyecto</span></div>
+          <div class="text-xs text-slate-400 mt-2">Margen 90%+</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-5 border border-white/10">
+          <div class="text-brand-accent font-bold text-lg mb-1">DaaS</div>
+          <div class="text-sm text-slate-200 mb-2">Reportes de mercado</div>
+          <div class="text-2xl font-bold">USD 5K<span class="text-sm font-normal text-slate-400">/unidad</span></div>
+          <div class="text-xs text-slate-400 mt-2">Margen 85%+</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-5 border border-white/10">
+          <div class="text-brand-accent font-bold text-lg mb-1">Premium</div>
+          <div class="text-sm text-slate-200 mb-2">Freelancer Plus / Business Pro</div>
+          <div class="text-2xl font-bold">USD 99<span class="text-sm font-normal text-slate-400">/mes</span></div>
+          <div class="text-xs text-slate-400 mt-2">Margen 95%+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSYSTEM & TRUST BADGE -->
+<section id="ecosistema" class="py-20 lg:py-28 bg-slate-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+      <div class="inline-block px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-semibold mb-4">ECOSISTEMA</div>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-dark mb-4">Sello de Confianza Local</h2>
+      <p class="text-lg text-slate-600">Badge digital verificable que certifica la validación institucional del profesional. Exportable a plataformas globales vía API.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-12 items-center mb-16">
+      <div class="reveal order-2 lg:order-1">
+        <div class="space-y-4">
+          <div class="flex items-start gap-4 bg-white p-5 rounded-xl border border-slate-200">
+            <div class="text-3xl"></div>
+            <div>
+              <div class="font-bold text-brand-dark">Bronce</div>
+              <div class="text-sm text-slate-600">Registro + validación de identidad</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-4 bg-white p-5 rounded-xl border border-slate-200">
+            <div class="text-3xl">⬜</div>
+            <div>
+              <div class="font-bold text-brand-dark">Plata</div>
+              <div class="text-sm text-slate-600">3+ proyectos · Rating ≥ 4.0</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-4 bg-white p-5 rounded-xl border border-slate-200">
+            <div class="text-3xl">🟨</div>
+            <div>
+              <div class="font-bold text-brand-dark">Oro</div>
+              <div class="text-sm text-slate-600">10+ proyectos · Rating ≥ 4.3 · ARCA activo</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-4 bg-white p-5 rounded-xl border border-slate-200">
+            <div class="text-3xl">🟦</div>
+            <div>
+              <div class="font-bold text-brand-dark">Platino</div>
+              <div class="text-sm text-slate-600">25+ proyectos · Matrícula activa</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-4 bg-gradient-to-r from-blue-50 to-emerald-50 p-5 rounded-xl border-2 border-brand-accent">
+            <div class="text-3xl">💎</div>
+            <div>
+              <div class="font-bold text-brand-dark">Diamante</div>
+              <div class="text-sm text-slate-600">50+ proyectos · Rating ≥ 4.7 · Partner verificado</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal order-1 lg:order-2 text-center">
+        <div class="inline-block relative">
+          <div class="absolute -inset-8 bg-brand-accent/20 rounded-full blur-3xl animate-pulse-slow"></div>
+          <div class="relative bg-gradient-to-br from-brand-dark to-brand-primary text-white rounded-3xl p-10 shadow-2xl">
+            <div class="text-7xl mb-4">💎</div>
+            <div class="text-2xl font-bold mb-2">Sello de Confianza</div>
+            <div class="text-brand-accent font-semibold mb-4">Verified by SkillMatch Misiones</div>
+            <div class="text-sm text-slate-200 mb-4">Silicon Misiones Ecosystem</div>
+            <div class="flex justify-center gap-2">
+              <span class="px-2 py-1 rounded bg-white/10 text-xs">Identidad ✓</span>
+              <span class="px-2 py-1 rounded bg-white/10 text-xs">Skills ✓</span>
+              <span class="px-2 py-1 rounded bg-white/10 text-xs">ARCA ✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Integrations -->
+    <div class="reveal">
+      <h3 class="text-2xl font-bold text-brand-dark text-center mb-8">Integración con Plataformas Globales</h3>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 text-center card-hover">
+          <div class="font-bold text-brand-primary">Upwork</div>
+          <div class="text-xs text-slate-500 mt-1">18M freelancers</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 text-center card-hover">
+          <div class="font-bold text-brand-primary">Workana</div>
+          <div class="text-xs text-slate-500 mt-1">LatAm regional</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 text-center card-hover">
+          <div class="font-bold text-brand-primary">Fiverr</div>
+          <div class="text-xs text-slate-500 mt-1">Gig economy</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 text-center card-hover">
+          <div class="font-bold text-brand-primary">Freelancer</div>
+          <div class="text-xs text-slate-500 mt-1">Concursos</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 text-center card-hover">
+          <div class="font-bold text-brand-primary">Toptal</div>
+          <div class="text-xs text-slate-500 mt-1">Elite 3%</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 text-center card-hover">
+          <div class="font-bold text-brand-primary">LinkedIn</div>
+          <div class="text-xs text-slate-500 mt-1">B2B Services</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="py-20 lg:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+      <div class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-4">PLAN DE IMPLEMENTACIÓN</div>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-dark mb-4">Roadmap 2026-2028</h2>
+      <p class="text-lg text-slate-600">De Sandbox a consolidación nacional en 3 fases.</p>
+    </div>
+
+    <div class="relative">
+      <div class="hidden lg:block absolute left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-brand-primary to-brand-accent -translate-x-1/2"></div>
+      <div class="space-y-8 lg:space-y-12">
+        <div class="reveal relative lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+          <div class="lg:text-right lg:pr-12 mb-4 lg:mb-0">
+            <div class="inline-block px-3 py-1 rounded-full bg-brand-primary text-white text-xs font-semibold mb-2">FASE I · Jun-Ago 2026</div>
+            <h3 class="text-xl font-bold text-brand-dark mb-2">Sandbox Misiones</h3>
+            <p class="text-sm text-slate-600">MVP funcional en 5 municipios · 5.000 profesionales · 10 empresas · Integración Silicon Misiones</p>
+            <div class="mt-3 text-xs font-semibold text-brand-accent">Inversión: USD 250K</div>
+          </div>
+          <div class="hidden lg:flex absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-brand-primary border-4 border-white shadow-lg items-center justify-center">
+            <span class="text-white font-bold text-sm">1</span>
+          </div>
+          <div class="lg:pl-12"></div>
+        </div>
+        <div class="reveal relative lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+          <div class="lg:pr-12"></div>
+          <div class="hidden lg:flex absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-brand-accent border-4 border-white shadow-lg items-center justify-center">
+            <span class="text-white font-bold text-sm">2</span>
+          </div>
+          <div class="lg:pl-12">
+            <div class="inline-block px-3 py-1 rounded-full bg-brand-accent text-white text-xs font-semibold mb-2">FASE II · Sep-Dic 2026</div>
+            <h3 class="text-xl font-bold text-brand-dark mb-2">Validación y Pivote</h3>
+            <p class="text-sm text-slate-600">Feedback usuarios · Ajuste matching IA · Primeras transacciones B2B</p>
+            <div class="mt-3 text-xs font-semibold text-brand-accent">Inversión: USD 150K</div>
+          </div>
+        </div>
+        <div class="reveal relative lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+          <div class="lg:text-right lg:pr-12 mb-4 lg:mb-0">
+            <div class="inline-block px-3 py-1 rounded-full bg-purple-600 text-white text-xs font-semibold mb-2">FASE III · 2027</div>
+            <h3 class="text-xl font-bold text-brand-dark mb-2">Escalamiento Federal</h3>
+            <p class="text-sm text-slate-600">Ronda seed USD 1,5M · 3 provincias adicionales · 250 empresas</p>
+            <div class="mt-3 text-xs font-semibold text-brand-accent">ARR proyectado: USD 750K-1,2M</div>
+          </div>
+          <div class="hidden lg:flex absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-purple-600 border-4 border-white shadow-lg items-center justify-center">
+            <span class="text-white font-bold text-sm">3</span>
+          </div>
+          <div class="lg:pl-12"></div>
+        </div>
+        <div class="reveal relative lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+          <div class="lg:pr-12"></div>
+          <div class="hidden lg:flex absolute left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-slate-800 border-4 border-white shadow-lg items-center justify-center">
+            <span class="text-white font-bold text-sm">4</span>
+          </div>
+          <div class="lg:pl-12">
+            <div class="inline-block px-3 py-1 rounded-full bg-slate-800 text-white text-xs font-semibold mb-2">FASE IV · 2028+</div>
+            <h3 class="text-xl font-bold text-brand-dark mb-2">Consolidación Nacional</h3>
+            <p class="text-sm text-slate-600">Monetización DaaS · 15+ provincias · Serie A para expansión LatAm</p>
+            <div class="mt-3 text-xs font-semibold text-brand-accent">ARR proyectado: USD 5-10M</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / CONTACT -->
+<section id="contacto" class="py-20 lg:py-28 bg-gradient-to-br from-brand-dark via-brand-primary to-brand-accent text-white relative overflow-hidden">
+  <div class="absolute inset-0 opacity-20">
+    <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 bg-brand-accent rounded-full blur-3xl"></div>
+  </div>
+  <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
+    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">Construyamos el futuro del trabajo en Misiones</h2>
+    <p class="text-lg sm:text-xl text-slate-200 mb-10 max-w-2xl mx-auto">
+      SkillMatch Misiones resuelve la paradoja laboral con IA estructural, soberanía de datos y un modelo SaaS federado autosustentable.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="#" class="px-8 py-4 rounded-xl bg-white text-brand-primary font-bold hover:bg-slate-100 transition shadow-xl">
+        Solicitar Demo
+      </a>
+      <a href="#" class="px-8 py-4 rounded-xl bg-white/10 backdrop-blur border border-white/30 text-white font-bold hover:bg-white/20 transition">
+        Descargar Documento
+      </a>
+    </div>
+    <div class="mt-12 pt-8 border-t border-white/20 grid sm:grid-cols-3 gap-6 text-sm">
+      <div>
+        <div class="text-brand-accent font-semibold mb-1">Track</div>
+        <div class="text-slate-200">IA para Empresas y Sectores Productivos</div>
+      </div>
+      <div>
+        <div class="text-brand-accent font-semibold mb-1">Evento</div>
+        <div class="text-slate-200">Hackathon IA Silicon Misiones 2026</div>
+      </div>
+      <div>
+        <div class="text-brand-accent font-semibold mb-1">Presentado</div>
+        <div class="text-slate-200">08 de Junio de 2026</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-slate-900 text-slate-400 py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-4 gap-8 mb-8">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-primary to-brand-accent flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <span class="font-bold text-lg text-white">SkillMatch<span class="text-brand-accent">Misiones</span></span>
+        </div>
+        <p class="text-sm leading-relaxed max-w-md">
+          Sistema de empleabilidad inteligente con IA que conecta profesionales con oportunidades del tejido productivo misionero y nacional.
+        </p>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-3 text-sm">Proyecto</div>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#problema" class="hover:text-brand-accent">Problema</a></li>
+          <li><a href="#solucion" class="hover:text-brand-accent">Solución</a></li>
+          <li><a href="#tecnologia" class="hover:text-brand-accent">Tecnología</a></li>
+          <li><a href="#mercado" class="hover:text-brand-accent">Mercado</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-white font-semibold mb-3 text-sm">Legal</div>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="hover:text-brand-accent">Ley 27.802</a></li>
+          <li><a href="#" class="hover:text-brand-accent">Ley 25.326</a></li>
+          <li><a href="#" class="hover:text-brand-accent">Privacidad</a></li>
+          <li><a href="#" class="hover:text-brand-accent">Términos</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+      <div>© 2026 SkillMatch Misiones · Hackathon IA Silicon Misiones 2026</div>
+      <div>Hecho con IA estructural en Misiones, Argentina 🇦🇷</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  const navToggleBtn = document.getElementById('navToggle');
+  const mobileMenuEl = document.getElementById('mobileMenu');
+  navToggleBtn.addEventListener('click', () => {
+    mobileMenuEl.classList.toggle('hidden');
+  });
+  // Close mobile menu on link click
+  mobileMenuEl.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => mobileMenuEl.classList.add('hidden'));
+  });
+
+  // Reveal on scroll
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // Chart defaults
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.color = '#64748b';
+
+  // Chart 1: Global Freelance Market
+  const ctxGlobal = document.getElementById('chartGlobal').getContext('2d');
+  new Chart(ctxGlobal, {
+    type: 'bar',
+    data: {
+      labels: ['Global 2025', 'Global 2033', 'LatAm 2025', 'LatAm 2033'],
+      datasets: [{
+        label: 'USD Millones',
+        data: [5200, 25880, 690.5, 2856.1],
+        backgroundColor: [
+          'rgba(30, 58, 138, 0.8)',
+          'rgba(16, 185, 129, 0.8)',
+          'rgba(30, 58, 138, 0.5)',
+          'rgba(16, 185, 129, 0.5)'
+        ],
+        borderColor: ['#1E3A8A', '#10B981', '#1E3A8A', '#10B981'],
+        borderWidth: 2,
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: {
+            callback: (value) => 'USD ' + (value >= 1000 ? (value/1000).toFixed(1) + 'B' : value + 'M')
+          }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Chart 2: GMV Projection
+  const ctxGMV = document.getElementById('chartGMV').getContext('2d');
+  new Chart(ctxGMV, {
+    type: 'line',
+    data: {
+      labels: ['2026', '2027', '2028', '2030', '2033'],
+      datasets: [{
+        label: 'GMV (USD Millones)',
+        data: [0.45, 1.5, 4.2, 25, 95],
+        borderColor: '#10B981',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+        borderWidth: 3,
+        tension: 0.4,
+        fill: true,
+        pointBackgroundColor: '#10B981',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 6,
+        pointHoverRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          ticks: { callback: (value) => 'USD ' + value + 'M' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
+
